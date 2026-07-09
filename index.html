@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍪 쿠키 클리커 디럭스</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap');
+
+:root{
+  --bg-deep:#2a1810;
+  --bg-panel: rgba(58,34,20,0.80);
+  --bg-panel-solid:#3a2214;
+  --gold:#ffb347;
+  --gold-light:#ffd479;
+  --cream:#f7e6c4;
+  --cream-dim: #cbb28e;
+  --mint:#8fd3a0;
+  --danger:#e0665c;
+  --crit:#ff5e5e;
+  --border-soft: rgba(255,212,121,0.28);
+  --font-display: 'Jua', sans-serif;
+  --font-body: 'Gowun Dodum', sans-serif;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+html,body{height:100%;}
+body{
+  margin:0;
+  font-family: var(--font-body);
+  background: radial-gradient(ellipse at top, #4a2c17, var(--bg-deep) 70%);
+  color: var(--cream);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+button{font-family:inherit;}
+button:focus-visible, input:focus-visible, .tab:focus-visible{
+  outline: 2px solid var(--gold-light);
+  outline-offset: 2px;
+}
+::-webkit-scrollbar{width:9px;}
+::-webkit-scrollbar-track{background:rgba(0,0,0,0.2);}
+::-webkit-scrollbar-thumb{background: var(--border-soft); border-radius:10px;}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+}
+body.reduce-motion *{animation:none !important; transition:none !important;}
+
+/* ---------- LOGIN SCREEN ---------- */
+#loginScreen{ min-height:100vh; display:flex; align-items:center; justify-content:center; position:relative; padding:20px; }
+.bg-float-cookie{
+  position:absolute; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #7a4b26, #3a2214 70%);
+  opacity:0.22; filter: blur(1px);
+  animation: floatSlow 14s ease-in-out infinite;
+}
+@keyframes floatSlow{ 0%,100%{ transform: translateY(0) rotate(0deg);} 50%{ transform: translateY(-30px) rotate(15deg);} }
+.login-card{
+  position:relative; z-index:2; width:100%; max-width:380px;
+  background: var(--bg-panel); backdrop-filter: blur(12px);
+  border:1px solid var(--border-soft); border-radius:24px;
+  padding:36px 32px;
+  box-shadow: 0 30px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
+  text-align:center;
+}
+.login-title{ font-family: var(--font-display); font-size:38px; color: var(--gold-light); margin:0 0 4px 0; text-shadow: 0 3px 0 rgba(0,0,0,0.4); }
+.login-sub{ color: var(--cream-dim); font-size:13px; margin-bottom:26px; }
+.field{ text-align:left; margin-bottom:14px; }
+.field label{ font-size:12px; color: var(--gold-light); display:block; margin-bottom:6px; font-weight:700;}
+.field input{
+  width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border-soft);
+  background: rgba(0,0,0,0.28); color: var(--cream); font-size:15px; outline:none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus{ border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,163,61,0.2); }
+.auth-error{ min-height:18px; color: var(--danger); font-size:12.5px; margin:2px 0 10px 0; text-align:left; }
+.btn{ cursor:pointer; border:none; border-radius:12px; padding:13px 18px; font-weight:700; font-size:15px; transition: transform 0.12s ease, filter 0.12s ease; position:relative; overflow:hidden; }
+.btn:active{ transform: scale(0.96); }
+.btn-primary{
+  width:100%; background: linear-gradient(180deg, var(--gold-light), var(--gold)); color:#2b1710;
+  box-shadow: 0 6px 0 #a56f24, 0 10px 18px rgba(0,0,0,0.35);
+}
+.btn-primary:hover{ filter:brightness(1.06); }
+.login-actions{ display:flex; flex-direction:column; gap:10px; margin-top:6px;}
+.login-toggle{ margin-top:14px; font-size:13px; color: var(--cream-dim);}
+.login-toggle button{ background:none; border:none; color: var(--gold-light); cursor:pointer; font-weight:700; font-size:13px; text-decoration:underline;}
+.login-note{ margin-top:18px; font-size:11px; color:rgba(203,178,142,0.6); line-height:1.5;}
+
+/* ---------- GAME SCREEN ---------- */
+#gameScreen{ display:none; min-height:100vh; flex-direction:column; }
+.topbar{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 22px; background: rgba(0,0,0,0.32); border-bottom:1px solid var(--border-soft);
+  position:sticky; top:0; z-index:20; flex-wrap:wrap; gap:10px;
+}
+.brand{ display:flex; align-items:center; gap:10px; }
+.brand-title{ font-family: var(--font-display); font-size:21px; color: var(--gold-light); }
+.topbar-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.user-block{ display:flex; flex-direction:column; gap:3px; }
+.user-chip{ display:flex; align-items:center; gap:9px; }
+.user-avatar{
+  width:28px;height:28px;border-radius:50%; flex-shrink:0;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  display:flex; align-items:center; justify-content:center; font-size:13px; color:#2b1710; font-weight:900;
+}
+.user-name{ font-weight:700; font-size:14px; }
+.level-badge{ font-size:10.5px; color: var(--mint); font-weight:700; }
+.level-bar-track{ width:120px; height:4px; border-radius:4px; background:rgba(255,255,255,0.12); margin-top:2px; overflow:hidden;}
+.level-bar-fill{ height:100%; background: linear-gradient(90deg, var(--mint), #5fbf7a); transition: width 0.4s ease; }
+.icon-btn{
+  background:rgba(0,0,0,0.25); border:1px solid var(--border-soft); color: var(--cream-dim);
+  border-radius:10px; padding:8px 12px; font-size:12px; cursor:pointer; display:flex; align-items:center; gap:6px;
+  transition:.15s;
+}
+.icon-btn:hover{ color: var(--gold-light); border-color: var(--gold); }
+.icon-btn.danger:hover{ color: var(--danger); border-color: var(--danger); }
+.save-indicator{ font-size:10px; color: rgba(203,178,142,0.55); margin-top:2px; }
+
+.game-body{ flex:1; display:grid; grid-template-columns: 1.15fr 1fr; gap:18px; padding:22px; max-width:1200px; width:100%; margin:0 auto; }
+@media (max-width: 880px){ .game-body{ grid-template-columns: 1fr; } }
+
+/* --- Left: clicker area --- */
+.clicker-panel{
+  background: var(--bg-panel); border:1px solid var(--border-soft); border-radius:22px; padding:26px;
+  display:flex; flex-direction:column; align-items:center; position:relative; overflow:hidden; min-height:540px;
+}
+.clicker-panel::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(circle at 50% 15%, rgba(232,163,61,0.10), transparent 55%);
+}
+.cookie-count{ font-family: var(--font-display); font-size:46px; color: var(--cream); text-shadow: 0 3px 0 rgba(0,0,0,0.4); text-align:center; line-height:1.1; z-index:1;}
+.cookie-count small{ font-size:16px; color: var(--cream-dim); font-family: var(--font-body); }
+.cps-line{ font-size:14px; color: var(--mint); margin-top:4px; font-weight:700; z-index:1; }
+.click-power-line{ font-size:13px; color: var(--gold-light); margin-top:2px; z-index:1; }
+.crit-line{ font-size:11.5px; color: var(--crit); margin-top:2px; z-index:1; opacity:0.9;}
+
+.cookie-zone{ position:relative; flex:1; width:100%; display:flex; align-items:center; justify-content:center; margin-top:6px; }
+.cookie-wrap{ width: 220px; height:220px; position:relative; cursor:pointer; user-select:none; }
+.cookie-wrap:active{ transform: translateY(4px); }
+.cookie{
+  width:100%; height:100%; border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255,255,255,0.55) 0%, rgba(255,255,255,0) 12%),
+    radial-gradient(circle at 30% 25%, #f3b46e 0%, #dc9450 35%, #b9713a 65%, #8f5220 100%);
+  background-blend-mode: screen, normal;
+  border: 6px solid #6b3f1a;
+  box-shadow:
+    inset 0 -14px 20px rgba(0,0,0,0.25),
+    inset 0 10px 16px rgba(255,220,160,0.35),
+    0 8px 0 #4a2c12,
+    0 14px 26px rgba(0,0,0,0.55),
+    0 0 50px rgba(255,180,80,0.2);
+  position:relative;
+  transition: transform 0.1s;
+}
+.cookie::after{
+  content:''; position:absolute; top:16px; left:26px; width:64px; height:28px; border-radius:50%;
+  background: rgba(255,255,255,0.35); filter: blur(6px); transform: rotate(-18deg); pointer-events:none;
+}
+.cookie.clicked{ animation: cookiePunch 0.22s ease; }
+@keyframes cookiePunch{
+  0%{ transform: scale(1) rotate(0deg); }
+  35%{ transform: scale(0.88) rotate(-6deg); }
+  70%{ transform: scale(1.06) rotate(4deg); }
+  100%{ transform: scale(1) rotate(0deg); }
+}
+.chip{
+  position:absolute;
+  border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 35% 30%, #5a3a1e, #2a1608 70%);
+  box-shadow: 0 2px 3px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,200,150,0.25);
+}
+.crumb{ position:absolute; width:8px; height:8px; border-radius:2px; background:#7a4a22; pointer-events:none; will-change:transform,opacity; }
+.float-num{
+  position:absolute; font-family: var(--font-display); font-weight:bold; color: #ffe6b3; font-size:20px;
+  pointer-events:none; text-shadow: 1px 1px 3px #000;
+  animation: floatUp 0.9s ease-out forwards; will-change: transform, opacity;
+}
+.float-num.crit{ color: var(--crit); font-size:30px; animation: floatUpCrit 1.1s ease-out forwards; }
+@keyframes floatUp{
+  0%{ opacity:1; transform: translate(-50%,-50%) translateY(0) scale(1); }
+  100%{ opacity:0; transform: translate(-50%,-50%) translateY(-70px) scale(1.1); }
+}
+@keyframes floatUpCrit{
+  0%{ opacity:1; transform: translate(-50%,-50%) translateY(0) scale(0.6) rotate(0deg); }
+  20%{ transform: translate(-50%,-50%) translateY(-10px) scale(1.4) rotate(-8deg); }
+  100%{ opacity:0; transform: translate(-50%,-50%) translateY(-90px) scale(1.2) rotate(8deg); }
+}
+
+.golden-cookie{
+  position:absolute; width:54px; height:54px; border-radius:50%;
+  background: radial-gradient(circle at 35% 30%, #fff2c0, #ffd869 45%, #e8a33d 80%);
+  box-shadow: 0 0 18px 6px rgba(255,215,100,0.65), inset -4px -6px 10px rgba(0,0,0,0.25);
+  cursor:pointer; z-index:15;
+  animation: goldenPulse 0.9s ease-in-out infinite, goldenDrift 7s linear forwards;
+}
+@keyframes goldenPulse{ 0%,100%{ filter:brightness(1);} 50%{ filter:brightness(1.35);} }
+@keyframes goldenDrift{ 0%{ transform: translate(0,0);} 100%{ transform: translate(var(--gx,120px), var(--gy,60px));} }
+
+.frenzy-banner{
+  position:absolute; top:8px; left:50%; transform:translateX(-50%); display:none;
+  background: linear-gradient(180deg, #ffd869, #e8a33d); color:#2b1710; font-family: var(--font-display); font-size:14px;
+  padding:6px 18px; border-radius:999px; box-shadow:0 6px 14px rgba(0,0,0,0.4); animation: bannerIn 0.3s ease-out; z-index:16;
+}
+@keyframes bannerIn{ from{ opacity:0; transform: translate(-50%,-14px);} to{opacity:1; transform:translate(-50%,0);} }
+
+/* --- Right: shop / tabs --- */
+.side-panel{ background: var(--bg-panel); border:1px solid var(--border-soft); border-radius:22px; display:flex; flex-direction:column; min-height:540px; overflow:hidden; }
+.tabs{ display:flex; border-bottom:1px solid var(--border-soft); overflow-x:auto; }
+.tab{ flex:1; min-width:74px; background:none; border:none; color: var(--cream-dim); padding:12px 6px; font-size:12px; cursor:pointer; border-bottom:3px solid transparent; transition: color 0.15s, border-color 0.15s; white-space:nowrap; }
+.tab.active{ color: var(--gold-light); border-bottom-color: var(--gold); font-weight:700; }
+.tab-content{ flex:1; overflow-y:auto; padding:14px; }
+
+.building-card, .upgrade-card, .ach-card, .quest-card{
+  display:flex; align-items:center; gap:12px; background: rgba(0,0,0,0.22); border:1px solid transparent; border-radius:14px;
+  padding:10px 12px; margin-bottom:9px; cursor:pointer; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+.building-card:hover:not(.disabled), .upgrade-card:hover:not(.disabled){ border-color: var(--border-soft); transform: translateY(-2px); background: rgba(0,0,0,0.32); }
+.building-card.disabled, .upgrade-card.disabled{ opacity:0.42; cursor:not-allowed; }
+.building-card.shake, .upgrade-card.shake{ animation: itemShake 0.35s ease; }
+@keyframes itemShake{
+  0%,100%{ transform: translateX(0); }
+  20%{ transform: translateX(-6px); }
+  40%{ transform: translateX(6px); }
+  60%{ transform: translateX(-4px); }
+  80%{ transform: translateX(4px); }
+}
+.card-icon{ font-size:25px; width:42px; height:42px; border-radius:12px; background: rgba(232,163,61,0.14); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.card-info{ flex:1; min-width:0; }
+.card-name{ font-weight:700; font-size:14px; display:flex; align-items:center; gap:6px; }
+.badge-click{ font-size:9.5px; background: rgba(255,107,107,0.2); color:#ff8a8a; padding:2px 6px; border-radius:999px; font-weight:700; }
+.card-desc{ font-size:11.5px; color: var(--cream-dim); margin-top:2px; }
+.card-meta{ text-align:right; flex-shrink:0; }
+.card-cost{ font-size:13px; color: var(--gold-light); font-weight:700; }
+.card-owned{ font-size:11px; color: var(--cream-dim); margin-top:2px; }
+
+.ach-card.locked{ opacity:0.35; cursor:default; }
+.ach-card .card-icon{ background: rgba(143,211,160,0.14); }
+
+.quest-card{ cursor:default; align-items:flex-start; }
+.quest-card .card-icon{ background: rgba(255,207,107,0.15); }
+.quest-reward{ font-size:11.5px; color: var(--gold-light); margin-top:4px; }
+.quest-btn{ background: linear-gradient(180deg, var(--gold-light), var(--gold)); color:#2b1710; border:none; border-radius:10px; padding:7px 12px; font-size:11.5px; font-weight:800; cursor:pointer; flex-shrink:0; }
+.quest-btn:disabled{ background:rgba(255,255,255,0.1); color: var(--cream-dim); cursor:not-allowed; }
+.quest-btn.claimed{ background:rgba(143,211,160,0.2); color: var(--mint); }
+
+.empty-msg{ text-align:center; color: var(--cream-dim); font-size:13px; padding:30px 10px; }
+
+.leader-row{ display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:12px; margin-bottom:6px; background: rgba(0,0,0,0.2); font-size:13px; }
+.leader-row.me{ border:1px solid var(--gold); background: rgba(232,163,61,0.12); }
+.leader-rank{ width:28px; font-weight:900; color: var(--gold-light); text-align:center; }
+.leader-name{ flex:1; min-width:0; }
+.leader-name b{ font-weight:700; }
+.leader-name span{ display:block; font-size:10.5px; color: var(--mint); }
+.leader-score{ color: var(--mint); font-weight:700; font-size:12.5px; }
+
+.settings-row{ display:flex; align-items:center; justify-content:space-between; padding:12px; background:rgba(0,0,0,0.2); border-radius:12px; margin-bottom:10px; font-size:13px;}
+.switch{ position:relative; width:42px; height:24px; flex-shrink:0; }
+.switch input{ opacity:0; width:0; height:0; }
+.slider-toggle{ position:absolute; inset:0; background: rgba(255,255,255,0.15); border-radius:999px; cursor:pointer; transition:0.2s; }
+.slider-toggle::before{ content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:var(--cream); border-radius:50%; transition:0.2s; }
+.switch input:checked + .slider-toggle{ background: var(--gold); }
+.switch input:checked + .slider-toggle::before{ transform: translateX(18px); }
+.reset-btn{ width:100%; background: rgba(224,102,92,0.15); color:#ff8a8a; border:1px solid rgba(224,102,92,0.4); padding:10px; border-radius:12px; cursor:pointer; font-size:13px; font-weight:700; }
+.save-btn-settings{ width:100%; margin-top:10px; }
+
+/* Toast */
+#toastWrap{ position:fixed; top:16px; right:16px; z-index:200; display:flex; flex-direction:column; gap:8px; max-width:280px; }
+.toast{
+  background: linear-gradient(135deg, var(--bg-panel-solid), #241209); border:1px solid var(--gold); border-radius:14px; padding:12px 14px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.5); display:flex; align-items:center; gap:10px;
+  animation: toastIn 0.35s ease-out, toastOut 0.4s ease-in 3.6s forwards;
+}
+@keyframes toastIn{ from{ opacity:0; transform: translateX(40px);} to{ opacity:1; transform:translateX(0);} }
+@keyframes toastOut{ to{ opacity:0; transform: translateX(40px); } }
+.toast-icon{ font-size:24px; }
+.toast-title{ font-size:12px; color: var(--gold-light); font-weight:700; }
+.toast-desc{ font-size:11.5px; color: var(--cream-dim); }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div id="loginScreen">
+  <div class="login-card">
+    <h1 class="login-title">🍪 쿠키 클리커</h1>
+    <div class="login-sub" id="authSubtitle">닉네임과 비밀번호로 로그인하세요</div>
+
+    <div class="field">
+      <label for="inputNickname">닉네임</label>
+      <input id="inputNickname" type="text" maxlength="12" placeholder="예: 쿠키왕" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="inputPassword">비밀번호</label>
+      <input id="inputPassword" type="password" maxlength="30" placeholder="4자 이상 입력">
+    </div>
+    <div class="auth-error" id="authError"></div>
+
+    <div class="login-actions">
+      <button class="btn btn-primary" id="btnAuthSubmit">로그인</button>
+    </div>
+    <div class="login-toggle">
+      <span id="toggleText">계정이 없으신가요?</span>
+      <button id="btnToggleMode">회원가입</button>
+    </div>
+    <div class="login-note">⚠️ 진행 상황은 이 브라우저에 자동/수동 저장됩니다. 로그아웃 후 다시 로그인해도 기록이 그대로 남아있어요.</div>
+  </div>
+</div>
+
+<!-- ================= GAME SCREEN ================= -->
+<div id="gameScreen">
+  <div class="topbar">
+    <div class="brand">
+      <span style="font-size:25px;">🍪</span>
+      <span class="brand-title">쿠키 클리커</span>
+    </div>
+    <div class="topbar-right">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatar">?</div>
+        <div class="user-block">
+          <span class="user-name" id="userNameDisplay">-</span>
+          <span class="level-badge" id="levelBadge">Lv.1</span>
+          <div class="level-bar-track"><div class="level-bar-fill" id="levelBarFill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnSaveNow">💾 저장</button>
+      <button class="icon-btn danger" id="btnLogout">로그아웃</button>
+    </div>
+  </div>
+  <div style="text-align:right; padding:2px 22px 0; max-width:1200px; margin:0 auto; width:100%;">
+    <span class="save-indicator" id="saveIndicator">저장 대기중...</span>
+  </div>
+
+  <div class="game-body">
+    <!-- Clicker -->
+    <div class="clicker-panel">
+      <div class="cookie-count" id="cookieCount">0<small> 쿠키</small></div>
+      <div class="cps-line" id="cpsLine">초당 0 쿠키</div>
+      <div class="click-power-line" id="clickPowerLine">클릭당 +1</div>
+      <div class="crit-line" id="critLine">크리티컬 확률 3%</div>
+
+      <div class="cookie-zone" id="cookieZone">
+        <div class="frenzy-banner" id="frenzyBanner"></div>
+        <div class="cookie-wrap" id="cookieWrap">
+          <div class="cookie" id="cookieEl"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side panel -->
+    <div class="side-panel">
+      <div class="tabs">
+        <button class="tab active" data-tab="buildings">🏠 건물</button>
+        <button class="tab" data-tab="upgrades">⭐ 업그레이드</button>
+        <button class="tab" data-tab="quests">📜 퀘스트</button>
+        <button class="tab" data-tab="achievements">🏆 업적</button>
+        <button class="tab" data-tab="leaderboard">📊 랭킹</button>
+        <button class="tab" data-tab="settings">⚙️ 설정</button>
+      </div>
+      <div class="tab-content" id="tabContent"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toastWrap"></div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============ COOKIE CHIPS (original flat-gradient cookie) ============ */
+const CHIP_LAYOUT = [
+  [20,25,14,10],[60,15,10,-15],[75,45,16,20],[35,60,12,5],[55,70,18,-10],
+  [15,55,10,25],[45,35,9,0],[70,68,11,-20],[30,15,8,15],[85,30,10,10]
+];
+function renderChips(){
+  const cookieEl = document.getElementById("cookieEl");
+  cookieEl.innerHTML="";
+  CHIP_LAYOUT.forEach(([top,left,size,rot])=>{
+    const c=document.createElement("div");
+    c.className="chip";
+    c.style.width=size+"px"; c.style.height=(size*0.85)+"px";
+    c.style.top=top+"%"; c.style.left=left+"%";
+    c.style.transform="rotate("+rot+"deg)";
+    c.style.borderRadius="45% 55% 50% 50%/55% 45% 55% 45%";
+    cookieEl.appendChild(c);
+  });
+}
+
+/* ============ CONFIG ============ */
+const BUILDINGS = [
+  {id:"cursor",   name:"커서",         icon:"🖱️", baseCost:15,             cps:0.1,   click:0,   desc:"쉬지 않고 쿠키를 두드리는 기계 손가락."},
+  {id:"cottage",  name:"오두막",       icon:"🏚️", baseCost:100,            cps:1,     click:0,   desc:"작은 화덕 하나로 시작된 제과업의 첫걸음."},
+  {id:"grandma",  name:"할머니의 손길", icon:"👵", baseCost:1100,           cps:0,     click:1,   desc:"수십 년의 손맛이 담긴 한 번의 손짓. 클릭력 상승."},
+  {id:"farm",     name:"쿠키 농장",    icon:"🌾", baseCost:11000,          cps:8,     click:0,   desc:"밀과 설탕이 자라나는 광활한 농장 지대."},
+  {id:"mine",     name:"초코칩 광산",  icon:"⛏️", baseCost:130000,         cps:47,    click:0,   desc:"땅속 깊이 매장된 최상급 초코칩을 채굴한다."},
+  {id:"wizard",   name:"마법사의 탑",  icon:"🧙", baseCost:1400000,        cps:0,     click:12,  desc:"고대 마법으로 클릭 한 번의 위력을 증폭시킨다."},
+  {id:"factory",  name:"쿠키 공장",    icon:"🏭", baseCost:20000000,       cps:260,   click:0,   desc:"24시간 멈추지 않는 대량 생산 컨베이어."},
+  {id:"bank",     name:"쿠키 은행",    icon:"🏦", baseCost:330000000,      cps:1400,  click:0,   desc:"쿠키를 예치하고 복리 이자를 받는다."},
+  {id:"temple",   name:"고대 사원",    icon:"⛩️", baseCost:5100000000,     cps:7800,  click:0,   desc:"잊혀진 문명이 남긴 쿠키 신앙의 흔적."},
+  {id:"crystal",  name:"시간의 결정",  icon:"⏳", baseCost:75000000000,    cps:0,     click:260, desc:"찰나의 순간을 압축해 클릭 한 번에 쏟아붓는다."},
+  {id:"ship",     name:"우주선",       icon:"🚀", baseCost:1000000000000,  cps:44000, click:0,   desc:"은하 저편에서 희귀 재료를 실어 나른다."},
+  {id:"lab",      name:"연금술 연구소",icon:"⚗️", baseCost:14000000000000, cps:260000,click:0,   desc:"쿠키 분자를 재조합하는 첨단 실험실."},
+  {id:"portal",   name:"차원의 문",    icon:"🌀", baseCost:170000000000000,cps:1600000,click:0,  desc:"다른 차원의 쿠키 자원을 이 세계로 끌어온다."},
+];
+
+const BUILDING_UPGRADES = BUILDINGS.map(b=>({
+  id:"up_"+b.id, name:b.name+" 강화", icon:b.icon,
+  desc:(b.click>0? "클릭 보너스":"초당 생산량")+" 2배 증가 ("+b.name+" 10개 이상 필요)",
+  cost: Math.round(b.baseCost*100),
+  requireBuilding: b.id, requireOwned: 10, type:"building", targetId: b.id
+}));
+const EXTRA_UPGRADES = [
+  {id:"up_radar", name:"황금 쿠키 레이더", icon:"📡", desc:"황금 쿠키가 더 자주 나타난다.", cost:10000, type:"radar"},
+  {id:"up_crit1", name:"예리한 손끝",     icon:"💥", desc:"크리티컬 확률 +5%, 배율 상승", cost:75000, type:"crit"},
+  {id:"up_crit2", name:"치명적인 감각",   icon:"🗡️", desc:"크리티컬 확률 +7%, 배율 추가 상승", cost:2000000, type:"crit2"},
+  {id:"up_thick_fingers", name:"단련된 손가락", icon:"💪", desc:"기본 클릭력 +1", cost:500, type:"clickbase", amount:1},
+  {id:"up_golden_fingers", name:"황금빛 손끝", icon:"✨", desc:"기본 클릭력 +5", cost:250000, type:"clickbase", amount:5},
+];
+const UPGRADES = [...BUILDING_UPGRADES, ...EXTRA_UPGRADES];
+
+const LEVELS = [
+  {lvl:1, title:"견습 파티시에", need:0},
+  {lvl:2, title:"정식 파티시에", need:1000},
+  {lvl:3, title:"수석 파티시에", need:10000},
+  {lvl:4, title:"쿠키 명장",     need:100000},
+  {lvl:5, title:"제과 마스터",   need:1000000},
+  {lvl:6, title:"쿠키 연금술사", need:10000000},
+  {lvl:7, title:"쿠키 대공",     need:100000000},
+  {lvl:8, title:"쿠키 지배자",   need:1000000000},
+  {lvl:9, title:"차원의 파티시에", need:1000000000000},
+  {lvl:10,title:"쿠키 신",       need:1000000000000000},
+];
+function getLevelInfo(s){
+  let current = LEVELS[0], next = null;
+  for(let i=0;i<LEVELS.length;i++){
+    if(s.totalBaked >= LEVELS[i].need) current = LEVELS[i];
+    else { next = LEVELS[i]; break; }
+  }
+  return {current, next};
+}
+
+function totalBuildingsOwned(s){ return Object.values(s.buildings).reduce((a,b)=>a+b,0); }
+
+function buildAchievements(){
+  const list = [];
+  [100,1000,10000,100000,1000000,1000000000,1000000000000].forEach(n=>{
+    list.push({id:"bake_"+n, name:"쿠키 "+formatNum(n)+"개 달성", icon:"🍪", check:s=>s.totalBaked>=n});
+  });
+  [100,1000,10000,100000].forEach(n=>{
+    list.push({id:"click_"+n, name:"클릭 "+formatNum(n)+"회 달성", icon:"👆", check:s=>s.totalClicks>=n});
+  });
+  [10,50,100,150].forEach(n=>{
+    list.push({id:"buildings_"+n, name:"건물 "+n+"개 보유", icon:"🏘️", check:s=>totalBuildingsOwned(s)>=n});
+  });
+  list.push({id:"first_golden", name:"첫 황금 쿠키 클릭", icon:"⭐", check:s=>(s.goldenClicked||0)>=1});
+  list.push({id:"first_crit", name:"첫 크리티컬 히트", icon:"💥", check:s=>(s.critCount||0)>=1});
+  return list;
+}
+const ACHIEVEMENTS = buildAchievements();
+
+const QUESTS = [
+  {id:"q_click100", name:"클릭 수련",   icon:"👆", desc:"클릭 100번 달성하기", check:s=>s.totalClicks>=100, reward:500},
+  {id:"q_bake10k",  name:"첫 창고",     icon:"📦", desc:"누적 쿠키 10,000개 모으기", check:s=>s.totalBaked>=10000, reward:5000},
+  {id:"q_build10",  name:"작은 제국",   icon:"🏘️", desc:"건물 총 10개 보유하기", check:s=>totalBuildingsOwned(s)>=10, reward:3000},
+  {id:"q_upg3",     name:"연구 개시",   icon:"🔬", desc:"업그레이드 3개 구매하기", check:s=>s.upgrades.length>=3, reward:8000},
+  {id:"q_golden3",  name:"행운의 손",   icon:"⭐", desc:"황금 쿠키 3번 클릭하기", check:s=>(s.goldenClicked||0)>=3, reward:15000},
+  {id:"q_crit10",   name:"치명적인 손맛", icon:"💥", desc:"크리티컬 10번 성공하기", check:s=>(s.critCount||0)>=10, reward:12000},
+  {id:"q_cps1000",  name:"자동화 달성", icon:"⚙️", desc:"초당 생산량 1,000 이상 달성하기", check:s=>computeCps(s)>=1000, reward:20000},
+  {id:"q_allbuild", name:"만물 수집가", icon:"🗺️", desc:"모든 건물을 1개 이상 보유하기", check:s=>BUILDINGS.every(b=>s.buildings[b.id]>=1), reward:60000},
+];
+
+/* ============ NUMBER FORMAT (Korean units) ============ */
+function formatNum(n, decimals){
+  if(n===undefined||n===null||isNaN(n)) n=0;
+  const neg = n<0; n=Math.abs(n);
+  if(n<10000){ return (neg?"-":"") + (decimals? n.toFixed(decimals) : Math.floor(n).toLocaleString()); }
+  const units=[{v:1e16,n:"경"},{v:1e12,n:"조"},{v:1e8,n:"억"},{v:1e4,n:"만"}];
+  let res=""; let remaining = Math.floor(n);
+  for(const u of units){
+    if(remaining>=u.v){
+      const count = Math.floor(remaining/u.v);
+      remaining = remaining % u.v;
+      res += count.toLocaleString()+u.n+" ";
+      if(remaining < u.v/10000 || res.trim().split(" ").length>=2) break;
+    }
+  }
+  return (neg?"-":"")+res.trim();
+}
+
+/* ============ USER STORAGE ============ */
+const USERS_KEY = "cookieClickerUsers_v2";
+function loadUsers(){ try{ return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }catch(e){ return {}; } }
+function saveUsers(users){ localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+function simpleHash(str){ let h=5381; for(let i=0;i<str.length;i++){ h=((h<<5)+h)+str.charCodeAt(i); h|=0; } return String(h); }
+function defaultState(){
+  const buildings={}; BUILDINGS.forEach(b=>buildings[b.id]=0);
+  const buildingMult={}; BUILDINGS.forEach(b=>buildingMult[b.id]=1);
+  return {
+    cookies:0, totalBaked:0, totalClicks:0, clickBase:1,
+    buildings, buildingMult, upgrades:[], achievements:[], claimedQuests:[],
+    goldenClicked:0, critCount:0, radar:false, critLevel:0,
+    createdAt: Date.now(), lastSaved: Date.now()
+  };
+}
+
+let currentUser = null;
+let state = null;
+let reduceMotion = localStorage.getItem("ccg_reduceMotion")==="1";
+
+/* ============ AUTH UI ============ */
+const $ = sel => document.querySelector(sel);
+let authMode = "login";
+
+const loginScreen = $("#loginScreen");
+const gameScreen = $("#gameScreen");
+const inputNickname = $("#inputNickname");
+const inputPassword = $("#inputPassword");
+const authError = $("#authError");
+const authSubtitle = $("#authSubtitle");
+const btnAuthSubmit = $("#btnAuthSubmit");
+const btnToggleMode = $("#btnToggleMode");
+const toggleText = $("#toggleText");
+
+function setAuthMode(mode){
+  authMode = mode; authError.textContent = "";
+  if(mode==="login"){
+    authSubtitle.textContent = "닉네임과 비밀번호로 로그인하세요";
+    btnAuthSubmit.textContent = "로그인"; toggleText.textContent = "계정이 없으신가요?"; btnToggleMode.textContent = "회원가입";
+  }else{
+    authSubtitle.textContent = "새 닉네임과 비밀번호를 만들어주세요";
+    btnAuthSubmit.textContent = "회원가입"; toggleText.textContent = "이미 계정이 있으신가요?"; btnToggleMode.textContent = "로그인";
+  }
+}
+btnToggleMode.addEventListener("click", ()=> setAuthMode(authMode==="login"?"register":"login"));
+btnAuthSubmit.addEventListener("click", handleAuthSubmit);
+inputPassword.addEventListener("keydown", e=>{ if(e.key==="Enter") handleAuthSubmit(); });
+inputNickname.addEventListener("keydown", e=>{ if(e.key==="Enter") handleAuthSubmit(); });
+
+function handleAuthSubmit(){
+  const nick = inputNickname.value.trim();
+  const pass = inputPassword.value;
+  authError.textContent = "";
+  if(nick.length<2){ authError.textContent="닉네임은 2자 이상 입력해주세요."; return; }
+  if(pass.length<4){ authError.textContent="비밀번호는 4자 이상 입력해주세요."; return; }
+
+  const users = loadUsers();
+  if(authMode==="register"){
+    if(users[nick]){ authError.textContent="이미 사용중인 닉네임이에요."; return; }
+    users[nick] = { passwordHash: simpleHash(pass), state: defaultState() };
+    saveUsers(users);
+    startGame(nick, users[nick].state);
+  }else{
+    const u = users[nick];
+    if(!u){ authError.textContent="존재하지 않는 닉네임이에요. 회원가입을 먼저 해주세요."; return; }
+    if(u.passwordHash !== simpleHash(pass)){ authError.textContent="비밀번호가 올바르지 않아요."; return; }
+    startGame(nick, u.state);
+  }
+}
+
+function startGame(nick, loadedState){
+  currentUser = nick;
+  state = Object.assign(defaultState(), loadedState);
+  BUILDINGS.forEach(b=>{
+    if(state.buildings[b.id]===undefined) state.buildings[b.id]=0;
+    if(state.buildingMult[b.id]===undefined) state.buildingMult[b.id]=1;
+  });
+  if(!state.claimedQuests) state.claimedQuests=[];
+  loginScreen.style.display = "none";
+  gameScreen.style.display = "flex";
+  $("#userNameDisplay").textContent = nick;
+  $("#userAvatar").textContent = nick.slice(0,1).toUpperCase();
+  applySettingsUI();
+  renderTab(currentTab);
+  updateStatsDisplay();
+  updateLevelDisplay();
+  scheduleGolden();
+  updateSaveIndicator("불러오기 완료");
+}
+
+function logout(){
+  saveCurrentUser();
+  currentUser = null; state = null;
+  gameScreen.style.display = "none";
+  loginScreen.style.display = "flex";
+  inputNickname.value=""; inputPassword.value="";
+  setAuthMode("login");
+}
+$("#btnLogout").addEventListener("click", logout);
+$("#btnSaveNow").addEventListener("click", ()=>{ saveCurrentUser(); updateSaveIndicator("수동 저장 완료"); showToast("💾","저장 완료","지금 진행 상황이 저장됐어요."); });
+
+function saveCurrentUser(){
+  if(!currentUser) return;
+  const users = loadUsers();
+  if(!users[currentUser]) return;
+  state.lastSaved = Date.now();
+  users[currentUser].state = state;
+  saveUsers(users);
+  updateSaveIndicator("자동 저장됨 · "+new Date().toLocaleTimeString("ko-KR"));
+}
+function updateSaveIndicator(text){
+  const el = $("#saveIndicator");
+  if(el) el.textContent = text;
+}
+window.addEventListener("beforeunload", saveCurrentUser);
+setInterval(saveCurrentUser, 8000);
+
+/* ============ GAME MATH ============ */
+function buildingCost(b, owned){ return Math.ceil(b.baseCost * Math.pow(1.15, owned)); }
+function computeCps(s){
+  let total=0;
+  BUILDINGS.forEach(b=>{
+    if(b.cps>0) total += b.cps * s.buildings[b.id] * (s.buildingMult[b.id]||1);
+  });
+  if(frenzyUntil>Date.now() && frenzyType==="cps") total*=7;
+  return total;
+}
+function computeClickPower(s){
+  let power = s.clickBase;
+  BUILDINGS.forEach(b=>{
+    if(b.click>0) power += b.click * s.buildings[b.id] * (s.buildingMult[b.id]||1);
+  });
+  if(frenzyUntil>Date.now() && frenzyType==="click") power*=7;
+  return power;
+}
+function critChanceAndMult(s){
+  // inherent base crit, upgrades improve it
+  let chance = 0.03, mult = 3;
+  if(s.critLevel>=1){ chance += 0.05; mult += 4; }
+  if(s.critLevel>=2){ chance += 0.07; mult += 6; }
+  return {chance, mult};
+}
+
+/* ============ RENDER: STATS ============ */
+function updateStatsDisplay(){
+  $("#cookieCount").innerHTML = formatNum(state.cookies)+"<small> 쿠키</small>";
+  $("#cpsLine").textContent = "초당 "+formatNum(computeCps(state),1)+" 쿠키";
+  $("#clickPowerLine").textContent = "클릭당 +"+formatNum(computeClickPower(state));
+  const cc = critChanceAndMult(state);
+  $("#critLine").textContent = "크리티컬 확률 "+Math.round(cc.chance*100)+"% · 배율 x"+cc.mult;
+}
+function updateLevelDisplay(){
+  const {current, next} = getLevelInfo(state);
+  $("#levelBadge").textContent = "Lv."+current.lvl+" "+current.title;
+  let pct = 100;
+  if(next){ pct = Math.min(100, ((state.totalBaked-current.need)/(next.need-current.need))*100); }
+  $("#levelBarFill").style.width = pct+"%";
+}
+
+/* ============ CLICK HANDLING ============ */
+const cookieWrap = $("#cookieWrap");
+const cookieZone = $("#cookieZone");
+const cookieEl = $("#cookieEl");
+
+renderChips();
+
+cookieWrap.addEventListener("click", (e)=>{
+  const rect = cookieZone.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  let power = computeClickPower(state);
+  let isCrit = false;
+  const cc = critChanceAndMult(state);
+  if(Math.random() < cc.chance){ power *= cc.mult; isCrit = true; state.critCount = (state.critCount||0)+1; }
+
+  state.cookies += power;
+  state.totalBaked += power;
+  state.totalClicks += 1;
+
+  spawnFloatNum(x,y,power,isCrit);
+  spawnCrumbs(x,y,isCrit?14:6);
+
+  cookieEl.classList.remove("clicked");
+  void cookieEl.offsetWidth;
+  cookieEl.classList.add("clicked");
+
+  updateStatsDisplay();
+  updateLevelDisplay();
+  checkAchievements();
+});
+
+function spawnFloatNum(x,y,power,isCrit){
+  const el=document.createElement("div");
+  el.className="float-num"+(isCrit?" crit":"");
+  el.style.left=x+"px"; el.style.top=y+"px";
+  el.textContent=(isCrit?"CRIT! +":"+")+formatNum(power);
+  cookieZone.appendChild(el);
+  setTimeout(()=>el.remove(), 1000);
+}
+function spawnCrumbs(x,y,count){
+  const n = count||6;
+  for(let i=0;i<n;i++){
+    const c=document.createElement("div");
+    c.className="crumb"; c.style.left=x+"px"; c.style.top=y+"px";
+    const angle = Math.random()*Math.PI*2;
+    const dist = 40+Math.random()*50;
+    const dx = Math.cos(angle)*dist, dy = Math.sin(angle)*dist;
+    c.style.transition="transform 0.6s ease-out, opacity 0.6s ease-out";
+    cookieZone.appendChild(c);
+    requestAnimationFrame(()=>{
+      c.style.transform=`translate(${dx}px, ${dy}px) rotate(${Math.random()*360}deg)`;
+      c.style.opacity="0";
+    });
+    setTimeout(()=>c.remove(), 650);
+  }
+}
+
+/* ============ GOLDEN COOKIE ============ */
+let goldenTimer=null, frenzyUntil=0, frenzyType=null;
+function scheduleGolden(){
+  clearTimeout(goldenTimer);
+  const base = state.radar? [15000,28000] : [30000,55000];
+  const wait = base[0] + Math.random()*(base[1]-base[0]);
+  goldenTimer = setTimeout(spawnGolden, wait);
+}
+function spawnGolden(){
+  if(!currentUser) return;
+  const zoneRect = cookieZone.getBoundingClientRect();
+  const g = document.createElement("div");
+  g.className="golden-cookie";
+  const startX = 20 + Math.random()*Math.max(40,(zoneRect.width-100));
+  const startY = 10 + Math.random()*40;
+  g.style.left = startX+"px"; g.style.top = startY+"px";
+  g.style.setProperty("--gx", (Math.random()>0.5?1:-1)*(80+Math.random()*80)+"px");
+  g.style.setProperty("--gy", (40+Math.random()*60)+"px");
+  g.addEventListener("click", ()=>onGoldenClick(g));
+  cookieZone.appendChild(g);
+  setTimeout(()=>{ if(g.parentNode) g.remove(); scheduleGolden(); }, 7000);
+}
+function onGoldenClick(g){
+  if(!g.parentNode) return;
+  g.remove();
+  state.goldenClicked = (state.goldenClicked||0)+1;
+  const roll = Math.random();
+  if(roll<0.5){
+    frenzyType="cps"; frenzyUntil=Date.now()+15000;
+    showFrenzyBanner("🍪 쿠키 프렌지! 15초간 생산량 7배!");
+  }else if(roll<0.85){
+    frenzyType="click"; frenzyUntil=Date.now()+15000;
+    showFrenzyBanner("👆 클릭 프렌지! 15초간 클릭력 7배!");
+  }else{
+    const bonus = Math.max(50, computeCps(state)*60);
+    state.cookies+=bonus; state.totalBaked+=bonus;
+    spawnFloatNum(cookieZone.clientWidth/2, 40, bonus, false);
+  }
+  updateStatsDisplay(); updateLevelDisplay(); checkAchievements();
+  scheduleGolden();
+}
+function showFrenzyBanner(text){
+  const b=$("#frenzyBanner");
+  b.textContent=text; b.style.display="block";
+  clearTimeout(showFrenzyBanner._t);
+  showFrenzyBanner._t = setTimeout(()=>{ b.style.display="none"; }, 15000);
+}
+
+/* ============ GAME LOOP ============ */
+setInterval(()=>{
+  if(!currentUser) return;
+  const gain = computeCps(state)/10;
+  if(gain>0){ state.cookies += gain; state.totalBaked += gain; }
+  updateStatsDisplay();
+  if(currentTab==="buildings" || currentTab==="upgrades") refreshAffordability();
+}, 100);
+
+setInterval(()=>{ if(currentUser){ checkAchievements(); updateLevelDisplay(); if(currentTab==="quests") renderQuests($("#tabContent")); } }, 2000);
+
+/* ============ TABS ============ */
+let currentTab = "buildings";
+document.querySelectorAll(".tab").forEach(tabBtn=>{
+  tabBtn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tabBtn.classList.add("active");
+    currentTab = tabBtn.dataset.tab;
+    renderTab(currentTab);
+  });
+});
+function renderTab(tab){
+  const c = $("#tabContent");
+  if(tab==="buildings") return renderBuildings(c);
+  if(tab==="upgrades") return renderUpgrades(c);
+  if(tab==="quests") return renderQuests(c);
+  if(tab==="achievements") return renderAchievements(c);
+  if(tab==="leaderboard") return renderLeaderboard(c);
+  if(tab==="settings") return renderSettings(c);
+}
+
+function renderBuildings(container){
+  container.innerHTML="";
+  BUILDINGS.forEach(b=>{
+    const owned = state.buildings[b.id];
+    const cost = buildingCost(b, owned);
+    const card = document.createElement("div");
+    card.className="building-card"+(state.cookies<cost? " disabled":"");
+    card.dataset.id=b.id;
+    card.innerHTML = `
+      <div class="card-icon">${b.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${b.name} ${b.click>0?'<span class="badge-click">클릭 강화</span>':''}</div>
+        <div class="card-desc">${b.desc}</div>
+      </div>
+      <div class="card-meta">
+        <div class="card-cost">🍪 ${formatNum(cost)}</div>
+        <div class="card-owned">보유: ${owned}</div>
+      </div>`;
+    card.addEventListener("click", ()=>buyBuilding(b.id));
+    container.appendChild(card);
+  });
+}
+function buyBuilding(id){
+  const b = BUILDINGS.find(x=>x.id===id);
+  const owned = state.buildings[id];
+  const cost = buildingCost(b, owned);
+  if(state.cookies < cost) return;
+  state.cookies -= cost;
+  state.buildings[id] += 1;
+  updateStatsDisplay();
+  renderBuildings($("#tabContent"));
+  checkAchievements();
+}
+
+function renderUpgrades(container){
+  container.innerHTML="";
+  const available = UPGRADES.filter(u=>!state.upgrades.includes(u.id));
+  if(available.length===0){ container.innerHTML = '<div class="empty-msg">모든 업그레이드를 구매했어요! 🎉</div>'; return; }
+  available.forEach(u=>{
+    let locked=false, lockMsg="";
+    if(u.type==="building" && state.buildings[u.requireBuilding] < u.requireOwned){
+      locked=true;
+      const bname = BUILDINGS.find(b=>b.id===u.requireBuilding).name;
+      lockMsg = `${bname} ${u.requireOwned}개 필요 (현재 ${state.buildings[u.requireBuilding]}개)`;
+    }
+    if(u.type==="crit2" && state.critLevel<1){ locked=true; lockMsg = "이전 크리티컬 업그레이드 필요"; }
+    const affordable = state.cookies >= u.cost;
+    const card = document.createElement("div");
+    card.className="upgrade-card"+((locked||!affordable)? " disabled":"");
+    card.innerHTML = `
+      <div class="card-icon">${u.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${u.name}</div>
+        <div class="card-desc">${locked? lockMsg : u.desc}</div>
+      </div>
+      <div class="card-meta"><div class="card-cost">🍪 ${formatNum(u.cost)}</div></div>`;
+    if(!locked) card.addEventListener("click", ()=>buyUpgrade(u.id));
+    container.appendChild(card);
+  });
+}
+function buyUpgrade(id){
+  const u = UPGRADES.find(x=>x.id===id);
+  if(!u || state.upgrades.includes(id)) return;
+  if(state.cookies < u.cost) return;
+  if(u.type==="building" && state.buildings[u.requireBuilding] < u.requireOwned) return;
+  if(u.type==="crit2" && state.critLevel<1) return;
+
+  state.cookies -= u.cost;
+  state.upgrades.push(id);
+
+  if(u.type==="building") state.buildingMult[u.targetId] = (state.buildingMult[u.targetId]||1)*2;
+  else if(u.type==="radar"){ state.radar = true; scheduleGolden(); }
+  else if(u.type==="crit"){ state.critLevel = Math.max(state.critLevel,1); }
+  else if(u.type==="crit2"){ state.critLevel = Math.max(state.critLevel,2); }
+  else if(u.type==="clickbase"){ state.clickBase += u.amount; }
+
+  updateStatsDisplay();
+  renderUpgrades($("#tabContent"));
+  showToast("✅","업그레이드 완료!", u.name);
+  checkAchievements();
+}
+
+function refreshAffordability(){
+  if(currentTab==="buildings"){
+    document.querySelectorAll(".building-card").forEach(card=>{
+      const b = BUILDINGS.find(x=>x.id===card.dataset.id);
+      const cost = buildingCost(b, state.buildings[b.id]);
+      card.classList.toggle("disabled", state.cookies<cost);
+    });
+  }
+}
+
+function renderAchievements(container){
+  container.innerHTML="";
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked = state.achievements.includes(a.id);
+    const card=document.createElement("div");
+    card.className="ach-card"+(unlocked?"":" locked");
+    card.innerHTML=`
+      <div class="card-icon">${unlocked? a.icon : "🔒"}</div>
+      <div class="card-info">
+        <div class="card-name">${unlocked? a.name : "???"}</div>
+        <div class="card-desc">${unlocked? "달성 완료!" : "아직 잠겨있어요"}</div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+function checkAchievements(){
+  let unlockedNew=false;
+  ACHIEVEMENTS.forEach(a=>{
+    if(!state.achievements.includes(a.id) && a.check(state)){
+      state.achievements.push(a.id);
+      showToast("🏆","업적 달성!", a.name);
+      unlockedNew=true;
+    }
+  });
+  if(unlockedNew && currentTab==="achievements") renderAchievements($("#tabContent"));
+}
+
+function renderQuests(container){
+  container.innerHTML="";
+  QUESTS.forEach(q=>{
+    const done = q.check(state);
+    const claimed = state.claimedQuests.includes(q.id);
+    const card=document.createElement("div");
+    card.className="quest-card";
+    card.innerHTML=`
+      <div class="card-icon">${q.icon}</div>
+      <div class="card-info">
+        <div class="card-name">${q.name}</div>
+        <div class="card-desc">${q.desc}</div>
+        <div class="quest-reward">보상: 🍪 ${formatNum(q.reward)}</div>
+      </div>
+      <button class="quest-btn ${claimed?'claimed':''}" ${(!done||claimed)?'disabled':''}>${claimed? '완료 ✓' : (done? '받기':'진행중')}</button>`;
+    if(done && !claimed){
+      card.querySelector(".quest-btn").addEventListener("click", ()=>claimQuest(q.id));
+    }
+    container.appendChild(card);
+  });
+}
+function claimQuest(id){
+  const q = QUESTS.find(x=>x.id===id);
+  if(!q || state.claimedQuests.includes(id) || !q.check(state)) return;
+  state.claimedQuests.push(id);
+  state.cookies += q.reward;
+  state.totalBaked += q.reward;
+  updateStatsDisplay(); updateLevelDisplay();
+  showToast("📜","퀘스트 완료!", q.name+" 보상 획득");
+  renderQuests($("#tabContent"));
+}
+
+function renderLeaderboard(container){
+  const users = loadUsers();
+  const rows = Object.entries(users).map(([name,data])=>{
+    const st = data.state || {};
+    const info = getLevelInfo(st);
+    return { name, score: st.totalBaked||0, level: info.current.lvl, title: info.current.title };
+  }).sort((a,b)=>b.score-a.score).slice(0,30);
+
+  container.innerHTML="";
+  if(rows.length===0){ container.innerHTML='<div class="empty-msg">아직 랭킹 데이터가 없어요.</div>'; return; }
+  const medals=["🥇","🥈","🥉"];
+  rows.forEach((r,i)=>{
+    const row=document.createElement("div");
+    row.className="leader-row"+(r.name===currentUser?" me":"");
+    row.innerHTML=`
+      <div class="leader-rank">${medals[i]||(i+1)}</div>
+      <div class="leader-name"><b>${escapeHtml(r.name)}</b><span>Lv.${r.level} ${escapeHtml(r.title)}</span></div>
+      <div class="leader-score">🍪 ${formatNum(r.score)}</div>`;
+    container.appendChild(row);
+  });
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function renderSettings(container){
+  container.innerHTML=`
+    <div class="settings-row">
+      <span>애니메이션 줄이기 (성능/눈 편의)</span>
+      <label class="switch"><input type="checkbox" id="chkReduceMotion" ${reduceMotion?"checked":""}><span class="slider-toggle"></span></label>
+    </div>
+    <button class="btn btn-primary save-btn-settings" id="btnSaveSettings">💾 지금 저장하기</button>
+    <div style="margin-top:10px;">
+      <button class="reset-btn" id="btnResetData">🗑️ 이 계정 데이터 초기화</button>
+    </div>
+    <div class="login-note" style="text-align:left; margin-top:16px;">
+      현재 계정: <b>${escapeHtml(currentUser)}</b><br>
+      총 누적 쿠키: ${formatNum(state.totalBaked)}<br>
+      총 클릭 수: ${formatNum(state.totalClicks)}<br>
+      마지막 저장: ${new Date(state.lastSaved).toLocaleString("ko-KR")}
+    </div>`;
+  $("#chkReduceMotion").addEventListener("change",(e)=>{
+    reduceMotion = e.target.checked;
+    localStorage.setItem("ccg_reduceMotion", reduceMotion?"1":"0");
+    applySettingsUI();
+  });
+  $("#btnSaveSettings").addEventListener("click", ()=>{ saveCurrentUser(); updateSaveIndicator("수동 저장 완료"); renderSettings($("#tabContent")); showToast("💾","저장 완료","지금 진행 상황이 저장됐어요."); });
+  $("#btnResetData").addEventListener("click", ()=>{
+    if(confirm("정말 이 계정의 모든 진행 상황을 초기화할까요? 되돌릴 수 없어요.")){
+      state = defaultState();
+      saveCurrentUser();
+      updateStatsDisplay(); updateLevelDisplay();
+      renderTab(currentTab);
+    }
+  });
+}
+function applySettingsUI(){ document.body.classList.toggle("reduce-motion", reduceMotion); }
+
+/* ============ TOAST ============ */
+function showToast(icon,title,desc){
+  const wrap=$("#toastWrap");
+  const t=document.createElement("div");
+  t.className="toast";
+  t.innerHTML=`<div class="toast-icon">${icon}</div><div><div class="toast-title">${escapeHtml(title)}</div><div class="toast-desc">${escapeHtml(desc)}</div></div>`;
+  wrap.appendChild(t);
+  setTimeout(()=>t.remove(), 4000);
+}
+
+/* ============ INIT ============ */
+setAuthMode("login");
+applySettingsUI();
+
+(function initLoginDecor(){
+  for(let i=0;i<6;i++){
+    const d=document.createElement("div");
+    d.className="bg-float-cookie";
+    const size = 60+Math.random()*120;
+    d.style.width=size+"px"; d.style.height=size+"px";
+    d.style.left=(Math.random()*90)+"%"; d.style.top=(Math.random()*90)+"%";
+    d.style.animationDelay=(Math.random()*6)+"s"; d.style.animationDuration=(10+Math.random()*8)+"s";
+    loginScreen.appendChild(d);
+  }
+})();
+
+})();
+</script>
+</body>
+</html>
